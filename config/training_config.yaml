@@ -1,0 +1,133 @@
+# training_config.yaml — All hyperparameters for HEP-Agent fine-tuning
+# Values here are overridden by CLI args; CLI args override env vars.
+
+model:
+  base_model: "Qwen/Qwen3.5-9B"
+  fallback_model: "google/gemma-4-E4B-it"
+  sequence_length: 4096
+  dtype: "bfloat16"                   # MI300X native; faster + same precision as fp32 for training
+  attn_implementation: "eager"              # flash_attention_2 requires separate install
+  use_cache: false                    # disable KV cache during training
+  trust_remote_code: true
+
+training:
+  # Core hyperparameters
+  learning_rate: 8.0e-6               # Slightly higher for fewer epochs
+  num_train_epochs: 2
+  per_device_train_batch_size: 16     # Maximize GPU utilization on 192GB HBM3
+  gradient_accumulation_steps: 2      # effective batch = 32
+  warmup_ratio: 0.05                  # Shorter warmup for fewer steps
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  lr_scheduler_type: "cosine"
+
+  # Optimizer
+  optim: "adamw_8bit"                 # bitsandbytes 8-bit Adam; fallback: "adamw_torch_fused"
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  adam_epsilon: 1.0e-8
+
+  # Memory optimization
+  gradient_checkpointing: true
+  gradient_checkpointing_use_reentrant: false  # More compatible with newer torch
+  dataloader_num_workers: 4
+  dataloader_pin_memory: false        # False for ROCm (pinned memory can cause issues)
+
+  # Precision
+  bf16: true
+  fp16: false
+  tf32: false                         # TF32 is NVIDIA-only, not supported on ROCm
+
+  # Checkpointing
+  output_dir: "./checkpoints"
+  save_strategy: "steps"
+  save_steps: 500
+  save_total_limit: 5                 # Keep best + last + 3 most recent
+  load_best_model_at_end: true
+  metric_for_best_model: "eval_loss"
+  greater_is_better: false
+
+  # Evaluation
+  eval_strategy: "steps"
+  eval_steps: 250
+  eval_accumulation_steps: 8
+  per_device_eval_batch_size: 16
+
+  # Logging
+  logging_strategy: "steps"
+  logging_steps: 10
+  report_to: ["tensorboard"]
+  logging_dir: "./logs/tensorboard"
+  run_name: "hep-agent-qwen3.5-9b-full-ft"
+
+  # Reproducibility
+  seed: 42
+  data_seed: 42
+
+  # Misc
+  remove_unused_columns: false
+  group_by_length: true               # Reduces padding overhead
+  length_column_name: "length"
+  max_steps: -1                       # -1 = use num_train_epochs
+  resume_from_checkpoint: null        # auto-detected from checkpoint_dir if exists
+
+unsloth:
+  enabled: true                       # Falls back to HF if import fails
+  full_finetuning: true               # NOT LoRA
+  use_gradient_checkpointing: "unsloth"  # Unsloth's custom GC (30% faster)
+  random_state: 42
+
+qlora:
+  # Used only when train_qlora.py is invoked or full FT doesn't fit
+  lora_r: 64
+  lora_alpha: 128
+  lora_dropout: 0.05
+  bias: "none"
+  task_type: "CAUSAL_LM"
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_compute_dtype: "bfloat16"
+  bnb_4bit_use_double_quant: true
+
+data:
+  train_file: "./data/processed/train.jsonl"
+  val_file: "./data/processed/val.jsonl"
+  test_file: "./data/processed/test.jsonl"
+  max_seq_length: 4096
+  packing: true                       # Pack short sequences for efficiency
+  dataset_text_field: "text"
+
+tokenizer:
+  padding_side: "right"
+  truncation_side: "right"
+  add_eos_token: true
+  # Physics vocab extension (set to true if tokenizer analysis reveals gaps)
+  extend_vocab: false
+  extended_vocab_path: null
+
+system_prompt: >
+  You are an expert particle physicist with deep knowledge of experimental and theoretical
+  high energy physics, collider experiments, detector systems, and data analysis techniques.
+  You provide accurate, rigorous, and well-reasoned answers to physics questions.
+
+# Memory profiling
+profiling:
+  enabled: true
+  snapshot_every_n_steps: 500
+  profile_dir: "./logs/memory_profiles"
+
+# Numerical stability
+stability:
+  detect_nan_inf: true
+  skip_bad_batches: true
+  max_skipped_batches: 50             # Abort if more than this many skipped
+  loss_spike_multiplier: 3.0         # Alert if loss > 3× rolling mean
+  rolling_mean_window: 20

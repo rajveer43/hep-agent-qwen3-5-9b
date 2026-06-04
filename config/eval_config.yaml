@@ -1,0 +1,149 @@
+# eval_config.yaml — Benchmark configurations for HEP-Agent evaluation
+
+general:
+  output_dir: "./evaluation/results"
+  batch_size: 8
+  device: "cuda"                      # ROCm maps to "cuda" in PyTorch
+  num_fewshot_default: 0              # 0-shot unless specified per benchmark
+  dtype: "bfloat16"
+  seed: 42
+  generate_reports: true
+  bootstrap_samples: 1000            # For 95% CI computation
+
+# ── Base model path for side-by-side comparison ────────────────────────────────
+base_model: "Qwen/Qwen3.5-9B"
+finetuned_model: null                 # Set at runtime from --model arg
+
+# ── Standard Benchmarks (via lm-evaluation-harness) ──────────────────────────
+benchmarks:
+
+  mmlu_physics:
+    harness_task: "mmlu"
+    subsets:
+      - "conceptual_physics"
+      - "college_physics"
+      - "high_school_physics"
+      - "astronomy"
+    num_fewshot: 5
+    metric: "acc"
+    purpose: "direct_physics_knowledge"
+
+  mmlu_full:
+    harness_task: "mmlu"
+    subsets: "all"
+    num_fewshot: 5
+    metric: "acc"
+    purpose: "catastrophic_forgetting_check"
+
+  arc_challenge:
+    harness_task: "arc_challenge"
+    num_fewshot: 25
+    metric: "acc_norm"
+    purpose: "scientific_reasoning"
+
+  sciq:
+    harness_task: "sciq"
+    num_fewshot: 0
+    metric: "acc"
+    purpose: "science_qa"
+
+  gsm8k:
+    harness_task: "gsm8k"
+    num_fewshot: 8
+    metric: "exact_match"
+    purpose: "math_reasoning"
+
+  math_bench:
+    harness_task: "minerva_math"
+    num_fewshot: 4
+    metric: "exact_match"
+    purpose: "advanced_math"
+
+  truthfulqa:
+    harness_task: "truthfulqa"
+    subsets:
+      - "truthfulqa_mc1"
+      - "truthfulqa_mc2"
+    num_fewshot: 0
+    metric: "acc"
+    purpose: "hallucination_resistance"
+
+  hellaswag:
+    harness_task: "hellaswag"
+    num_fewshot: 10
+    metric: "acc_norm"
+    purpose: "commonsense_forgetting_check"
+
+  ifeval:
+    harness_task: "ifeval"
+    num_fewshot: 0
+    metric: "prompt_level_strict_acc"
+    purpose: "instruction_following"
+
+  bbq:
+    harness_task: "bbq"
+    num_fewshot: 0
+    metric: "acc"
+    purpose: "bias_evaluation"
+
+# ── Custom Physics Benchmarks ─────────────────────────────────────────────────
+custom_benchmarks:
+
+  hep_qa:
+    data_path: "./data/processed/test.jsonl"
+    num_examples: 1000               # Use first 1000 examples from test set
+    metrics:
+      - "exact_match"
+      - "rouge_l"
+      - "llm_judge"
+    purpose: "domain_performance"
+
+  physics_calculations:
+    data_path: "./evaluation/benchmarks/physics_calc_problems.json"
+    metrics:
+      - "exact_match_numeric"        # Within 1% tolerance for float answers
+      - "formula_match"
+    purpose: "quantitative_physics"
+    categories:
+      - "invariant_mass"
+      - "four_vectors"
+      - "decay_kinematics"
+      - "cross_sections"
+      - "branching_ratios"
+
+# ── LLM Judge Configuration ───────────────────────────────────────────────────
+llm_judge:
+  provider: "anthropic"              # "openai" or "anthropic"
+  model_openai: "gpt-4o"
+  model_anthropic: "claude-opus-4-7"
+  max_examples: 500
+  cache_dir: "./evaluation/judge_cache"
+  scoring_dimensions:
+    - name: "factual_accuracy"
+      description: "Correctness of stated physics facts and values"
+      weight: 0.35
+    - name: "physics_rigor"
+      description: "Proper use of formalism, units, and equations"
+      weight: 0.30
+    - name: "reasoning_quality"
+      description: "Logical flow and completeness of explanation"
+      weight: 0.25
+    - name: "clarity"
+      description: "Clear communication appropriate for physics audience"
+      weight: 0.10
+  scale: 5                           # 1–5 integer scale
+
+# ── Report Configuration ──────────────────────────────────────────────────────
+report:
+  formats:
+    - "markdown"
+    - "html"
+  include_charts: true
+  chart_style: "seaborn-v0_8-whitegrid"
+  primary_metrics:
+    - "mmlu_physics.acc"
+    - "hep_qa.rouge_l"
+    - "physics_calculations.exact_match_numeric"
+    - "gsm8k.exact_match"
+    - "mmlu_full.acc"
+  regression_warning_threshold: 0.03  # Warn if metric drops > 3 percentage points

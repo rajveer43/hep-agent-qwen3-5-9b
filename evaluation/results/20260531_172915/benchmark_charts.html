@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HEP-Agent Evaluation Report</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<style>
+body { font-family: 'Segoe UI', sans-serif; max-width: 1100px; margin: 40px auto; color: #222; }
+h1 { color: #1a237e; }
+table { border-collapse: collapse; width: 100%; margin-top: 20px; }
+th, td { padding: 10px 14px; border: 1px solid #ddd; text-align: left; }
+th { background: #1a237e; color: white; }
+tr:nth-child(even) { background: #f5f5f5; }
+.positive { color: #2e7d32; font-weight: bold; }
+.negative { color: #c62828; font-weight: bold; }
+.chart-container { width: 100%; max-height: 400px; margin-top: 30px; }
+</style>
+</head>
+<body>
+<h1>HEP-Agent Evaluation Report</h1>
+<p><strong>Fine-tuned model:</strong> <code>/root/hep-agent-mi300x/checkpoints/final</code></p>
+<p><strong>Base model:</strong> <code>Qwen/Qwen3.5-9B</code></p>
+
+<div class="chart-container">
+<canvas id="benchmarkChart"></canvas>
+</div>
+
+<h2>Benchmark Scores</h2>
+<table>
+<thead><tr><th>Benchmark</th><th>Base (%)</th><th>Fine-tuned (%)</th><th>Delta</th></tr></thead>
+<tbody><tr><td>mmlu_full</td><td>69.8</td><td>70.6</td><td class='positive'>+0.7</td></tr>
+<tr><td>arc_challenge</td><td>71.1</td><td>71.8</td><td class='positive'>+0.7</td></tr>
+</tbody>
+</table>
+
+<script>
+const ctx = document.getElementById('benchmarkChart');
+new Chart(ctx, {
+  type: 'bar',
+  data: {
+    labels: ["mmlu_full", "arc_challenge"],
+    datasets: [
+      { label: 'Base', data: [69.8, 71.1], backgroundColor: 'rgba(66, 133, 244, 0.7)' },
+      { label: 'Fine-tuned', data: [70.6, 71.8], backgroundColor: 'rgba(52, 168, 83, 0.7)' }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'top' }, title: { display: true, text: 'Benchmark Comparison (%)' } },
+    scales: { y: { beginAtZero: false, min: 40, max: 100 } }
+  }
+});
+</script>
+</body>
+</html>

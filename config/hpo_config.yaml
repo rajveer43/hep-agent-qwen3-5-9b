@@ -1,0 +1,76 @@
+# hpo_config.yaml — Hyperparameter optimization search space (Optuna ASHA)
+
+optuna:
+  study_name: "hep-agent-hpo"
+  direction: "minimize"              # Minimize eval_loss
+  n_trials: 5
+  pruner: "asha"                     # AsyncSuccessiveHalvingPruner
+  sampler: "tpe"                     # Tree-structured Parzen Estimator
+  storage: "sqlite:///logs/hpo_study.db"  # Persistent storage for resume
+
+asha:
+  min_resource: 100                  # Minimum steps before pruning
+  max_resource: 500                  # Steps per trial
+  reduction_factor: 3
+  brackets: 1
+
+# Search space — each entry defines the Optuna suggest_* call
+search_space:
+  learning_rate:
+    type: "float"
+    low: 1.0e-6
+    high: 1.0e-4
+    log: true                        # Log-uniform sampling
+
+  warmup_ratio:
+    type: "float"
+    low: 0.03
+    high: 0.15
+    log: false
+
+  weight_decay:
+    type: "float"
+    low: 0.0
+    high: 0.1
+    log: false
+
+  per_device_train_batch_size:
+    type: "categorical"
+    choices: [2, 4, 8]               # Effective batches: 16, 32, 64 with grad accum
+
+  gradient_accumulation_steps:
+    type: "categorical"
+    choices: [4, 8, 16]
+
+  lr_scheduler_type:
+    type: "categorical"
+    choices: ["cosine", "linear", "cosine_with_restarts"]
+
+# Fixed during HPO (not searched)
+fixed_params:
+  num_train_epochs: 1                # Train 1 epoch per HPO trial
+  eval_steps: 50
+  save_steps: 500
+  logging_steps: 10
+  max_steps: 500                     # Hard cap per trial
+  gradient_checkpointing: true
+  bf16: true
+  seed: 42
+
+# Best params defaults (used when --skip-hpo is set)
+default_best_params:
+  learning_rate: 5.0e-6
+  warmup_ratio: 0.10
+  weight_decay: 0.01
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 8
+  lr_scheduler_type: "cosine"
+
+# Time budget for HPO (2 hours total)
+time_budget:
+  max_total_hours: 2.0
+  per_trial_max_minutes: 30
+
+# Reporting
+results_path: "./logs/hpo_results.json"
+best_params_path: "./logs/hpo_best_params.yaml"

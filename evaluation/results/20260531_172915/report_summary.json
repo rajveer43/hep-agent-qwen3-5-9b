@@ -1,0 +1,28 @@
+{
+  "ft_model": "/root/hep-agent-mi300x/checkpoints/final",
+  "base_model": "Qwen/Qwen3.5-9B",
+  "n_benchmarks": 2,
+  "improvements": [
+    "mmlu_full",
+    "arc_challenge"
+  ],
+  "regressions": [],
+  "table": [
+    {
+      "benchmark": "mmlu_full",
+      "base": 69.8,
+      "finetuned": 70.6,
+      "delta": 0.7,
+      "improved": true,
+      "regressed": false
+    },
+    {
+      "benchmark": "arc_challenge",
+      "base": 71.1,
+      "finetuned": 71.8,
+      "delta": 0.7,
+      "improved": true,
+      "regressed": false
+    }
+  ]
+}

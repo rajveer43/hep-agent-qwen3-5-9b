@@ -1,0 +1,90 @@
+{
+  "benchmark": "physics_calculations",
+  "model": "Qwen/Qwen3.5-9B",
+  "num_problems": 8,
+  "metrics": {
+    "exact_match_numeric": 0.125,
+    "num_correct": 1
+  },
+  "per_category": {
+    "invariant_mass": 0.0,
+    "decay_kinematics": 0.0,
+    "branching_ratios": 0.0,
+    "four_vectors": 0.5,
+    "kinematics": 0.0
+  },
+  "problems": [
+    {
+      "id": "inv_mass_001",
+      "category": "invariant_mass",
+      "question": "Two photons are detected with energies E\u2081 = 62.625 GeV and E\u2082 = 62.625 GeV, traveling exactly opposite directions (\u03b8\u2081\u2082 = 180\u00b0). Calculate the invariant mass of this diphoton system in GeV/c\u00b2.",
+      "expected": 125.25,
+      "predicted": 62.625,
+      "is_correct": false,
+      "response_excerpt": "<think>\n\n</think>\n\nTo calculate the invariant mass of the diphoton system, we will use the principles of special relativity and four-momentum conservation.\n\n### 1. Identify the Given Parameters\n*   Energy of photon 1: $E_1 = 62.625 \\text{ GeV}$\n*   Energy of photon 2: $E_2 = 62.625 \\text{ GeV}$\n*   "
+    },
+    {
+      "id": "decay_kin_001",
+      "category": "decay_kinematics",
+      "question": "A Z boson (M_Z = 91.188 GeV/c\u00b2) decays at rest into e\u207ae\u207b (m_e \u2248 0 GeV). What is the magnitude of the electron momentum in the Z rest frame in GeV/c?",
+      "expected": 45.594,
+      "predicted": 91.188,
+      "is_correct": false,
+      "response_excerpt": "<think>\n\n</think>\n\n### Step-by-Step Deduction\n\n**1. Identify the Physical System and Conservation Laws**\nWe are considering the decay of a $Z$ boson at rest into an electron-positron pair:\n$$ Z \\to e^+ + e^- $$\n\nSince the $Z$ boson is at rest, its total momentum is zero. By the law of conservation o"
+    },
+    {
+      "id": "lifetime_001",
+      "category": "decay_kinematics",
+      "question": "The total decay width of the Z boson is \u0393 = 2.4952 GeV. Calculate the mean lifetime of the Z boson in seconds. (Use \u210f = 6.582 \u00d7 10\u207b\u00b2\u2075 GeV\u00b7s)",
+      "expected": 2.638e-25,
+      "predicted": 2.4952,
+      "is_correct": false,
+      "response_excerpt": "<think>\n\n</think>\n\nTo calculate the mean lifetime of the Z boson, we rely on the fundamental relationship between the decay width ($\\Gamma$) and the mean lifetime ($\\tau$) in quantum mechanics.\n\n### 1. Theoretical Relationship\nThe mean lifetime $\\tau$ is inversely proportional to the total decay wid"
+    },
+    {
+      "id": "br_001",
+      "category": "branching_ratios",
+      "question": "The Z boson has total width \u0393_Z = 2.4952 GeV and partial width \u0393(Z\u2192e\u207ae\u207b) = 0.08392 GeV. Calculate BR(Z\u2192e\u207ae\u207b) as a percentage.",
+      "expected": 3.363,
+      "predicted": 2.4952,
+      "is_correct": false,
+      "response_excerpt": "<think>\n\n</think>\n\nTo calculate the branching ratio (BR) for the decay $Z \\to e^+e^-$, we use the definition of the branching ratio as the ratio of the partial width of the specific decay channel to the total width of the particle.\n\n### 1. Formula\nThe branching ratio is given by:\n$$ \\text{BR}(Z \\to "
+    },
+    {
+      "id": "four_vec_001",
+      "category": "four_vectors",
+      "question": "A particle has 4-momentum P^\u03bc = (E, px, py, pz) = (10.0, 6.0, 0.0, 8.0) GeV. Calculate the invariant mass (rest mass) of this particle in GeV/c\u00b2.",
+      "expected": 0.0,
+      "predicted": 1.0,
+      "is_correct": false,
+      "response_excerpt": "<think>\n\n</think>\n\nTo calculate the invariant mass (rest mass) of the particle, we utilize the definition of the invariant mass squared ($m^2$) derived from the 4-momentum vector $P^\\mu$.\n\n### 1. Theoretical Framework\n\nIn special relativity, the invariant mass $m$ is related to the energy $E$ and th"
+    },
+    {
+      "id": "four_vec_002",
+      "category": "four_vectors",
+      "question": "A proton has 3-momentum |p\u20d7| = 100 GeV/c. Given m_p = 0.938 GeV/c\u00b2, calculate: (a) the proton's energy E in GeV, and (b) its Lorentz factor \u03b3.",
+      "expected": 100.004,
+      "predicted": 100.0,
+      "is_correct": true,
+      "response_excerpt": "<think>\n\n</think>\n\nHere is the step-by-step calculation based on the principles of special relativity.\n\n### Given Data\n*   Momentum magnitude: $|\\vec{p}| = 100 \\text{ GeV}/c$\n*   Proton rest mass: $m_p = 0.938 \\text{ GeV}/c^2$\n\n---\n\n### (a) Calculate the Proton's Energy ($E$)\n\nIn special relativity,"
+    },
+    {
+      "id": "pt_eta_001",
+      "category": "kinematics",
+      "question": "A muon is detected with transverse momentum pT = 45 GeV and pseudorapidity \u03b7 = 1.5. Calculate the muon's total momentum magnitude |p\u20d7| in GeV/c.",
+      "expected": 98.65,
+      "predicted": 1.0,
+      "is_correct": false,
+      "response_excerpt": "<think>\n\n</think>\n\nTo calculate the total momentum magnitude $|\\vec{p}|$ of the muon, we need to relate the transverse momentum ($p_T$), pseudorapidity ($\\eta$), and the total momentum.\n\n### 1. Identify the Relationship between Variables\n\nIn high-energy physics, the relationship between the transver"
+    },
+    {
+      "id": "lorentz_boost_001",
+      "category": "kinematics",
+      "question": "In the lab frame, a \u03c0\u2070 meson has energy E = 5 GeV and momentum p = 4.982 GeV/c. What is the \u03c0\u2070 mass in MeV/c\u00b2? (Use M\u00b2 = E\u00b2 - p\u00b2)",
+      "expected": 134.98,
+      "predicted": 25.0,
+      "is_correct": false,
+      "response_excerpt": "<think>\n\n</think>\n\nTo find the mass of the $\\pi^0$ meson, we will use the relativistic energy-momentum relation provided in your request.\n\n### 1. Identify the Given Values\n*   Energy ($E$) = $5 \\text{ GeV}$\n*   Momentum ($p$) = $4.982 \\text{ GeV}/c$\n*   Formula: $M^2 = E^2 - p^2$ (where $M$ is the m"
+    }
+  ]
+}
